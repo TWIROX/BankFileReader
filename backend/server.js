@@ -2,9 +2,12 @@ const express = require('express')
 const mysql = require('mysql2')
 const cors = require('cors')
 const app = express()
+const multer = require('multer')
 
 app.use(cors(
 ))
+
+const upload = multer({dest: './uploads/'}) //define temporary folder in current folder to store uploaded files
 
 const connection = mysql.createConnection({
     host: 'localhost',
@@ -33,6 +36,10 @@ app.get('/api/data', (req, res) => {
         res.json(results)
     })
 })
+
+app.post("/api/upload", upload.single("file"), (req, res) => {
+    res.json({file: req.file})
+} )
 
 app.listen(3000, () => {
     console.log('Server running on port 3000')})

@@ -1,48 +1,58 @@
 <template>
   <div>
     <h2>My Bank Transactions</h2>
-    
-    <table class="items-table">
-      <thead>
-        <tr>
-           <th>Naam</th>
-           <th>Uitvoeringsdatum</th>
-           <th>Bedrag</th>
-           <th>Rekeningnummer</th>
-           <th>Tegenpartij</th>
-           
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="item in items" :key="item.id">
-          <td>{{item.name}}</td>
-          <td>{{formatDate(item.Uitvoeringsdatum)}}</td>
-          <td class="amount-style">
-          {{item.Bedrag}}
-          </td>
-        </tr>
-      </tbody>
-      <tfoot>
-        <tr>
-          <td></td>
-          <td></td>
-          <td class="amount-style" :class="{'positive': totalBalance > 0, 'negative': totalBalance< 0}">
-          {{totalBalance}}
-          </td>
-        </tr>
-      </tfoot>
-    </table>
+    <div :class="{ 'table-container': true, 'dimmed': showModal}">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Naam</th>
+            <th>Uitvoeringsdatum</th>
+            <th>Bedrag</th>
+            <th>Rekeningnummer</th>
+            <th>Tegenpartij</th>            
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in items" :key="item.id">
+            <td>{{item.name}}</td>
+            <td>{{formatDate(item.Uitvoeringsdatum)}}</td>
+            <td class="amount-style">
+            {{item.Bedrag}}
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td></td>
+            <td></td>
+            <td class="amount-style" :class="{'positive': totalBalance > 0, 'negative': totalBalance< 0}">
+            {{totalBalance}}
+            </td>
+          </tr>
+          <button @click="showModal= true">Import transactions</button>
+        </tfoot>
+      </table>
+    </div>
+    <BankImport
+      :isOpen="showModal"
+      @close="showModal = false"
+    />
   </div>
 </template>
 
 <script>
 import axios from 'axios'
+import BankImport from './BankImport.vue'
 
 export default {
   name: 'DataList',
+  components: {
+    BankImport
+  },
   data() {
     return {
-      items: []
+      items: [],     
+      showModal: true //start with Modal visible
     }
   },
 
@@ -107,5 +117,24 @@ tr:hover {
 
 .amount-style {
   text-align: right;
+}
+
+.modal-overlay {
+  background: rgba(199, 194, 194, 0.5);
+  margin-left: 150px;
+  height: 70%;
+  width:70%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+.table-container {
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.dimmed{
+  opacity: 0.4
 }
 </style>
