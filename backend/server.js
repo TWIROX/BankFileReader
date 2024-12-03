@@ -2,12 +2,10 @@ const express = require('express')
 const mysql = require('mysql2')
 const cors = require('cors')
 const app = express()
-<<<<<<< Updated upstream
-=======
 const multer = require('multer')
 const csv = require('csv-parser')
+const upload = multer({ dest: 'uploads/' });
 const fs = require('fs').promises;
->>>>>>> Stashed changes
 
 app.use(cors(
 ))
@@ -40,8 +38,6 @@ app.get('/api/data', (req, res) => {
     })
 })
 
-<<<<<<< Updated upstream
-=======
 app.post("/api/upload", upload.single("file"), async (req, res) => {
     try {
         const fileContent = await fs.readFile(req.file.path);
@@ -162,6 +158,5 @@ app.post("/api/upload", upload.single("file"), async (req, res) => {
     }
 })
 
->>>>>>> Stashed changes
 app.listen(3000, () => {
     console.log('Server running on port 3000')})

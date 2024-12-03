@@ -1,13 +1,5 @@
 <template>
   <div>
-<<<<<<< Updated upstream
-    <h2>Data from MySQL</h2>
-    <ul>
-      <li v-for="item in items" :key="item.id">
-        {{ item.name }} <!-- adjust based on your table columns -->
-      </li>
-    </ul>
-=======
     <h2>My Bank Transactions</h2>
     <div :class="{ 'table-container': true, 'dimmed': showModal}">
       <table class="items-table">
@@ -53,18 +45,33 @@
       :isOpen="showModal"
       @close="showModal = false"
     />
->>>>>>> Stashed changes
   </div>
 </template>
 
 <script>
 import axios from 'axios'
+import BankImport from './BankImport.vue'
 
 export default {
   name: 'DataList',
   data() {
     return {
-      items: []
+      items: [],
+      showModal: true
+    }
+  },
+  components: {
+    BankImport
+  },
+  methods: {
+    formatDate(dateString) {
+      if (!dateString) return '';
+      const date = new Date(dateString);
+      return date.toLocaleDateString('nl-BE', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
     }
   },
   mounted() {
