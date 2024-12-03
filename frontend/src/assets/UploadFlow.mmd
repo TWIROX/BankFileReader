@@ -1,0 +1,47 @@
+sequenceDiagram
+    participant User
+    participant Vue Frontend
+    participant Express Server
+    participant Multer Middleware
+    participant File System
+    participant MySQL Database
+
+    Note over Vue Frontend,MySQL Database: Normal Upload Flow
+    User->>Vue Frontend: Selects file via input
+    Vue Frontend->>Vue Frontend: Creates FormData object
+    Vue Frontend->>Express Server: POST /api/upload with FormData
+    Express Server->>Multer Middleware: Passes request
+    
+    Multer Middleware->>File System: Saves file temporarily
+    Note right of Multer Middleware: Creates unique filename<br/>Handles file metadata
+    
+    Multer Middleware->>Express Server: Adds file info to req.file
+    Express Server->>MySQL Database: Processes file data
+    MySQL Database-->>Express Server: Confirms data storage
+    
+    Express Server-->>Vue Frontend: Returns success response
+    Vue Frontend-->>User: Shows success message
+
+    Note over Vue Frontend,MySQL Database: Error Handling Scenarios
+    
+    rect rgb(255, 240, 240)
+        User->>Vue Frontend: Selects invalid file
+        Vue Frontend-->>User: Shows file validation error
+    end
+    
+    rect rgb(255, 240, 240)
+        Vue Frontend->>Express Server: Sends large file
+        Express Server->>Multer Middleware: File exceeds limit
+        Multer Middleware-->>Express Server: Returns error
+        Express Server-->>Vue Frontend: 413 Payload Too Large
+        Vue Frontend-->>User: Shows size limit error
+    end
+    
+    rect rgb(255, 240, 240)
+        Express Server->>MySQL Database: Attempts data insert
+        MySQL Database-->>Express Server: SQL Error
+        Express Server-->>Vue Frontend: 500 Server Error
+        Vue Frontend-->>User: Shows database error
+    end
+
+   
