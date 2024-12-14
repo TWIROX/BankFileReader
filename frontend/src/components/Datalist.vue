@@ -1,5 +1,6 @@
 <template>
   <div>
+    <SearchBar @search="handleSearch"/>
     <h2>My Bank Transactions</h2>
     <div :class="{ 'table-container': true, 'dimmed': showModal}">
       <table class="items-table">
@@ -16,7 +17,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="item in items" :key="item.id">
+          <tr v-for="item in filteredItems" :key="item.id">
             <td>{{item.volgnummer}}</td>
             <td>{{formatDate(item.Uitvoeringsdatum)}}</td>
             <td class="amount-style">
@@ -51,17 +52,22 @@
 <script>
 import axios from 'axios'
 import BankImport from './BankImport.vue'
+import SearchBar from './SearchBar.vue'
+
 
 export default {
   name: 'DataList',
   data() {
     return {
       items: [],
-      showModal: true
+      showModal: true,
+      searchFilter: ""
     }
   },
+  emits: ['search'],
   components: {
-    BankImport
+    BankImport,
+    SearchBar
   },
   methods: {
     formatDate(dateString) {
@@ -72,7 +78,22 @@ export default {
         month: '2-digit',
         year: 'numeric'
       });
+    },
+    handleSearch (search) {
+      this.searchFilter = search
     }
+  },
+  computed: {
+    filteredItems() {
+    if (!this.searchFilter) return this.items;
+    
+    return this.items.filter(item => {
+      return Object.values(item).some(value => 
+        String(value).toLowerCase().includes(this.searchFilter.toLowerCase())
+      );
+    });
+  },
+
   },
   mounted() {
     axios.get('http://localhost:3000/api/data')
