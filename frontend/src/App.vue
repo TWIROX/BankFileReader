@@ -1,16 +1,23 @@
 <template>
-  <div id="app">
-    <DataList />
-  </div>
+  <v-app>
+    <v-main>
+      <Datalist/>
+    </v-main>
+  </v-app>
 </template>
 
 <script>
-import DataList from '@/components/Datalist.vue'
+import Datalist from '@/components/Datalist.vue'
 
-export default{
+export default {
   name: 'App',
+
   components: {
-    DataList
-  }
+    Datalist,
+  },
+
+  data: () => ({
+    //
+  }),
 }
 </script>
