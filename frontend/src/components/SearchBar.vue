@@ -5,11 +5,9 @@
       type="search"
       id="mySearch"
       name="q"
-      placeholder="Search the site…"
+      placeholder="Search for…"
       @input="search"      
-     />
-      
-    <button>Search</button>
+     />   
   </div>
 </form>
 </template>
