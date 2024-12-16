@@ -3,6 +3,11 @@
     <SearchBar @search="handleSearch"/>
     <DatePicker @date-range-selected="handleDateRange"/>
     <h2>My Bank Transactions</h2>
+    <div style="display: flex; gap: 20px">
+      <span>Income: {{totalPositiveBalance}}</span>
+      <span>Expenses: {{totalNegativeBalance}}</span>
+      <span>Total: {{totalBalance}}</span>
+    </div>
     <div :class="{ 'table-container': true, 'dimmed': showModal}">
       <table class="items-table">
         <thead>
@@ -31,14 +36,7 @@
             <td>{{item.details}}</td>
           </tr>
         </tbody>
-        <tfoot>
-          <tr>
-            <td></td>
-            <td></td>
-            <td class="amount-style" :class="{'positive': totalBalance > 0, 'negative': totalBalance< 0}">
-            {{totalBalance}}
-            </td>
-          </tr>
+        <tfoot>          
           <button @click="showModal= true">Import transactions</button>
         </tfoot>
       </table>
@@ -61,7 +59,7 @@ export default {
   name: 'DataList',
   data() {
     return {
-      items: [],
+      items: [],     
       showModal: true,
       searchFilter: "",
       dateRange: {
@@ -97,13 +95,13 @@ export default {
     filteredItems() {
       let filtered = this.items
 
-
       if (this.searchFilter) {
        filtered = filtered.filter(item => {
           return Object.values(item).some(value => 
             String(value).toLowerCase().includes(this.searchFilter.toLowerCase())    
           );
-          });
+          });     
+          
       }
 
       if (this.dateRange.start || this.dateRange.end) {
@@ -122,8 +120,27 @@ export default {
           return true
         })
       }
-
+      
       return filtered
+      
+    },
+
+    totalPositiveBalance() {    
+      return this.filteredItems
+      .filter(item => Number(item.Bedrag) > 0) // we filter first on the positive amounts (based on the already filtered items in the table)
+      .reduce((sum, item) => sum + Number(item.Bedrag), 0).toFixed(2); // then we calculate the sum
+      // Something to remember is that you can use an already defined computed propery like filteredItems. In this way we separate the calculation from the filter in the code. 
+    },
+
+    totalNegativeBalance() {    
+      return this.filteredItems
+      .filter(item => Number(item.Bedrag) <= 0) 
+      .reduce((sum, item) => sum + Number(item.Bedrag), 0).toFixed(2);     
+    },
+
+    totalBalance(){
+      const total =  Number(this.totalPositiveBalance) + Number(this.totalNegativeBalance)
+      return total.toFixed(2)
     }
   },
   
