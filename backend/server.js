@@ -13,7 +13,7 @@ app.use(cors(
 const connection = mysql.createConnection({
     host: 'localhost',
     user: 'root',
-    password: 'Mot0300275!!',
+    password: 'xxxxxxxx',
     database: 'test',   
 })
 
